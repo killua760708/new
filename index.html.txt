@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soul Fuel Meter - 靈魂燃料計</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-slate-900 text-white min-h-screen p-4">
+    <div class="max-w-xl mx-auto bg-slate-800 rounded-3xl shadow-2xl overflow-hidden border border-slate-700">
+        <div class="p-8">
+            <h1 class="text-3xl font-black bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">SOUL FUEL METER</h1>
+            <p class="text-slate-400 text-sm">靈魂燃料計：計算您人生的真實價值</p>
+            
+            <div class="mt-8 space-y-6">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1 uppercase">月收入 (主+被動)</label>
+                        <input type="number" id="income" value="124000" class="w-full bg-slate-700 border-none rounded-lg p-3 text-white focus:ring-2 focus:ring-cyan-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1 uppercase">每月總支出</label>
+                        <input type="number" id="expenses" value="30000" class="w-full bg-slate-700 border-none rounded-lg p-3 text-white focus:ring-2 focus:ring-cyan-500">
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="flex justify-between text-xs font-bold text-slate-500 uppercase">
+                            每日工時: <span id="tw_val" class="text-cyan-400">8h</span>
+                        </label>
+                        <input type="range" id="t_work" min="0" max="16" step="0.5" value="8" class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-cyan-500">
+                    </div>
+                    <div>
+                        <label class="flex justify-between text-xs font-bold text-slate-500 uppercase">
+                            自由時間: <span id="tf_val" class="text-green-400">4h</span>
+                        </label>
+                        <input type="range" id="t_free" min="0" max="12" step="0.5" value="4" class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-green-500">
+                    </div>
+                    <div>
+                        <label class="flex justify-between text-xs font-bold text-slate-500 uppercase">
+                            壓力/健康加權: <span id="sh_val" class="text-yellow-400">1.0x</span>
+                        </label>
+                        <input type="range" id="sh_factor" min="0.1" max="2.0" step="0.1" value="1" class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-yellow-500">
+                    </div>
+                </div>
+
+                <div class="bg-slate-900/50 border border-slate-700 rounded-2xl p-8 text-center relative overflow-hidden">
+                    <div class="relative z-10">
+                        <div class="text-slate-500 text-xs font-bold uppercase tracking-widest">人生含金量指數</div>
+                        <div id="g_score" class="text-6xl font-black text-cyan-400 my-2">---</div>
+                        <div id="status" class="inline-block px-4 py-1 rounded-full text-xs font-bold bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 uppercase tracking-tighter">---</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function update() {
+            const inc = parseFloat(document.getElementById('income').value);
+            const exp = parseFloat(document.getElementById('expenses').value);
+            const tw = parseFloat(document.getElementById('t_work').value);
+            const tf = parseFloat(document.getElementById('t_free').value);
+            const sh = parseFloat(document.getElementById('sh_factor').value);
+
+            document.getElementById('tw_val').innerText = tw + "h";
+            document.getElementById('tf_val').innerText = tf + "h";
+            document.getElementById('sh_val').innerText = sh + "x";
+
+            // 公式: G = [(收入-支出)/30 / 工時] * (自由時/4)^2 * 加權
+            const daily_surplus = (inc - exp) / 30;
+            const base_value = tw > 0 ? daily_surplus / tw : 0;
+            const quality_coeff = Math.pow((tf / 4), 2);
+            let g = base_value * quality_coeff * sh;
+            
+            if (g < 0) g = 0;
+            document.getElementById('g_score').innerText = g.toFixed(0);
+
+            let status = "";
+            let color = "";
+            if (tf < 2) { status = "🚨 靈魂縮小中"; color = "text-red-400"; }
+            else if (g < 50) { status = "🏃 生存模式"; color = "text-orange-400"; }
+            else if (g < 200) { status = "🙂 平凡幸福"; color = "text-cyan-400"; }
+            else { status = "👑 金牌人生"; color = "text-yellow-400"; }
+            
+            const statusEl = document.getElementById('status');
+            statusEl.innerText = status;
+            statusEl.className = `inline-block px-4 py-1 rounded-full text-xs font-bold bg-opacity-10 border border-opacity-20 uppercase tracking-tighter ${color}`;
+        }
+
+        ['income', 'expenses', 't_work', 't_free', 'sh_factor'].forEach(id => {
+            document.getElementById(id).addEventListener('input', update);
+        });
+        update();
+    </script>
+</body>
+</html>
